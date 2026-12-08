@@ -142,17 +142,15 @@ Object.assign(STATE, {
 
 // ---- Grown-ups question (parental gate) ----
 // Kids category: anything a child must not open alone (parent dashboard, the
-// store's rating prompt) sits behind multiplication an adult solves instantly
-// and a K-4 kid can't. Resolves true only on the right answer.
-const PARENT_GATE_QS = [
-  ["What is 7 × 8 + 6?", 62], ["What is 9 × 6 + 7?", 61],
-  ["What is 8 × 6 + 9?", 57], ["What is 7 × 9 + 8?", 71],
-];
+// store's rating prompt) sits behind a random two-digit multiplication
+// (grownupQuestion, engine.js) an adult can do and a K-4 kid can't. A wrong
+// answer keeps the gate open with "Try again" and a new question. Resolves true
+// only on the right answer, false on back.
 function parentGate(opts = {}) {
   return new Promise((resolve) => {
     const old = document.getElementById("parent-gate");
     if (old && old.__close) old.__close(false);
-    const [q, ans] = PARENT_GATE_QS[Math.floor(Math.random() * PARENT_GATE_QS.length)];
+    let cur = grownupQuestion();
     const g = document.createElement("div");
     g.id = "parent-gate";
     g.className = "modal parent-gate";
@@ -164,12 +162,13 @@ function parentGate(opts = {}) {
         <p class="pg-text"></p>
         <p class="pg-q"></p>
         <input id="pg-answer" type="number" inputmode="numeric" autocomplete="off" aria-label="Answer">
+        <p class="pg-msg" role="alert"></p>
         <button id="pg-ok">Continue</button>
         <button id="pg-cancel" class="modal-cancel">back</button>
       </div>`;
     g.querySelector("#pg-title").textContent = opts.title || "Grown-ups only";
     g.querySelector(".pg-text").textContent = opts.text || "Answer this first.";
-    g.querySelector(".pg-q").textContent = q;
+    g.querySelector(".pg-q").textContent = cur.q;
     document.body.appendChild(g);
     let done = false;
     g.__close = (ok) => {
@@ -179,7 +178,14 @@ function parentGate(opts = {}) {
       resolve(!!ok);
     };
     const input = g.querySelector("#pg-answer");
-    const check = () => g.__close(input.value.trim() !== "" && Number(input.value) === ans);
+    const check = () => {
+      if (input.value.trim() !== "" && Number(input.value) === cur.answer) { g.__close(true); return; }
+      cur = grownupQuestion(cur.q);
+      g.querySelector(".pg-q").textContent = cur.q;
+      g.querySelector(".pg-msg").textContent = "Not quite. Try again with this one.";
+      input.value = "";
+      input.focus();
+    };
     g.querySelector("#pg-ok").addEventListener("click", (e) => { e.stopPropagation(); check(); });
     g.querySelector("#pg-cancel").addEventListener("click", (e) => { e.stopPropagation(); g.__close(false); });
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); check(); } });
@@ -239,11 +245,11 @@ async function renderLevel() {
   const pct = Math.round(100 * (xp - from) / (to - from));
   $("level-badge").textContent = String(L);
   $("level-name").textContent = `Level ${L} Explorer`;
-  $("level-xp").textContent = `${xp - from} / ${to - from} XP`;
+  $("level-xp").textContent = `Next level in ${to - xp} XP`;
   $("level-fill").style.width = pct + "%";
   const bar = $("level-bar");
   bar.setAttribute("aria-valuenow", String(pct));
-  bar.setAttribute("aria-valuetext", `${xp - from} of ${to - from} points to level ${L + 1}`);
+  bar.setAttribute("aria-valuetext", `${to - xp} more points to level ${L + 1}`);
   cls(card, "hidden", false);
   STATE.level = L; STATE.xp = xp;   // observable for tests
   // Level-up: celebrate once per new level, per kid. The first time we see a
@@ -1590,7 +1596,11 @@ function buildQuestionVisual(s) {
   // ── SKIP-COUNT  sequence "2, 4, 6, ?" — show each number as a tally of dots
   if (/^[\s,?\-\d]+$/.test(title) && title.includes(",")) {
     const parts = title.split(/[,\s]+/).filter(Boolean);
-    if (parts.length >= 3 && parts.length <= 6) {
+    // Tallies only when every number fits (1-20). A bigger number used to draw
+    // as a second "?" beside the real blank ("10, 20, 30, ?" showed "? ?");
+    // the title already shows the sequence, so no picture is better.
+    const nums = parts.filter(p => /^\d+$/.test(p)).map(Number);
+    if (parts.length >= 3 && parts.length <= 6 && nums.every(n => n > 0 && n <= 20)) {
       for (const p of parts) {
         const n = parseInt(p, 10);
         if (Number.isFinite(n) && n > 0 && n <= 20) {
@@ -1602,6 +1612,7 @@ function buildQuestionVisual(s) {
       }
       return wrap;
     }
+    return null;
   }
   // ── PLACE VALUE  "23 = ? tens + ? ones" — show ten-frames
   m = fullText.match(/(\d{2,3})\s*=\s*\?\s*tens?\s*\+\s*\?\s*ones?/i)
@@ -2857,11 +2868,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) endSe
     return Math.floor((Date.now() - ts) / 86400e3);
   }
 
-  // Parental gate: multiplication an adult solves instantly, a K-4 kid can't.
-  const GATE_QS = [
-    ["What is 7 × 8 + 6?", 62], ["What is 9 × 6 + 7?", 61],
-    ["What is 8 × 6 + 9?", 57], ["What is 7 × 9 + 8?", 71],
-  ];
+  // Parental gate: a random two-digit multiplication (grownupQuestion, engine.js).
 
   function buildGate(opts) {
     opts = opts || {};
@@ -2880,7 +2887,8 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) endSe
       <div class="ug-card hidden" id="ug-gate">
         <h2>Grown-ups only</h2>
         <p id="ug-q"></p>
-        <input id="ug-answer" type="number" inputmode="numeric" autocomplete="off">
+        <input id="ug-answer" type="number" inputmode="numeric" autocomplete="off" aria-label="Answer">
+        <p class="ug-note hidden" id="ug-gate-msg" role="alert"></p>
         <button class="ug-main" id="ug-check">Continue</button>
         <button class="ug-link" id="ug-back1">back</button>
       </div>
@@ -2920,18 +2928,25 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) endSe
       ["ug-kid", "ug-gate", "ug-buy", "ug-code-card"].forEach(x =>
         document.getElementById(x).classList.toggle("hidden", x !== id));
     };
-    let expected = null;
-    const askQuestion = () => {
-      const [q, a] = GATE_QS[Math.floor(Math.random() * GATE_QS.length)];
-      expected = a;
+    let expected = null, lastQ = "";
+    const setQuestion = () => {
+      const { q, answer } = grownupQuestion(lastQ);
+      expected = answer; lastQ = q;
       document.getElementById("ug-q").textContent = q;
       document.getElementById("ug-answer").value = "";
+    };
+    const gateMsg = (t) => {
+      const m = document.getElementById("ug-gate-msg");
+      m.textContent = t; m.classList.toggle("hidden", !t);
+    };
+    const askQuestion = () => {
+      setQuestion();
+      gateMsg("");
       show("ug-gate");
     };
     // debug: jump straight to a card for screenshots (BF_GATE_STEP=gate|buy)
     if (window.__BF_GATE_STEP === "gate") {
-      const [q, a] = GATE_QS[0]; expected = a;
-      document.getElementById("ug-q").textContent = q;
+      setQuestion();
       show("ug-gate");
     } else if (window.__BF_GATE_STEP === "buy") {
       show("ug-buy"); send("status");
@@ -2947,13 +2962,15 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) endSe
       if (opts.dismissible) g.remove(); else show("ug-kid");
     });
     document.getElementById("ug-check").addEventListener("click", () => {
-      if (Number(document.getElementById("ug-answer").value) === expected) {
+      const v = document.getElementById("ug-answer").value.trim();
+      if (v !== "" && Number(v) === expected) {
         show("ug-buy");
         send("status");            // refresh live price on the buy button
-      } else if (opts.dismissible) {
-        g.remove();
       } else {
-        show("ug-kid");
+        // Wrong: stay on the question with a new one, never close silently.
+        setQuestion();
+        gateMsg("Not quite. Try again with this one.");
+        document.getElementById("ug-answer").focus();
       }
     });
     const msg = (t) => {

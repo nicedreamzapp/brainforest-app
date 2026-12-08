@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Brainforest · Parent Dashboard</title>
 <style>
+  /* Same rounded face as the kid app, bigger and brighter text so a grown-up
+     can read it on a phone without squinting. */
+  @font-face { font-family: 'Outfit'; font-style: normal; font-weight: 500 800; font-display: swap;
+    src: url('fonts/Outfit-latin.woff2') format('woff2'); }
   * { box-sizing: border-box; }
   body {
-    font-family: -apple-system, sans-serif;
+    font-family: 'Outfit', -apple-system, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.4;
     /* near-black slate + white text; green is an ACCENT, never a text-on-green pair */
     background: #14181c; color: #f5f7f6; margin: 0;
     padding: calc(18px + env(safe-area-inset-top))
@@ -16,8 +20,8 @@
              max(16px, env(safe-area-inset-left));
   }
   h1 { color: #ffffff; margin: 0 0 6px; font-size: clamp(20px, 5.5vw, 30px); }
-  h3 { margin: 0 0 12px; color: #8be5b5; font-size: 16px; text-transform: uppercase; letter-spacing: 0.8px; }
-  .sub { color: #aab8b1; margin: 0 0 16px; font-size: 13px; }
+  h3 { margin: 0 0 12px; color: #8be5b5; font-size: 18px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .sub { color: #dde6e1; margin: 0 0 16px; font-size: 16px; }
   .card {
     background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
     border-radius: 14px; padding: 16px; margin-bottom: 14px;
@@ -25,7 +29,7 @@
   .kid-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
   .kid-tab {
     background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18);
-    color: #f5f7f6; border-radius: 999px; padding: 8px 16px; font-size: 14px;
+    color: #f5f7f6; border-radius: 999px; padding: 10px 18px; font-size: 17px; font-weight: 600;
     cursor: pointer; font-family: inherit;
   }
   .kid-tab.active { background: #ffffff; color: #14181c; font-weight: 700; }
@@ -38,23 +42,23 @@
     border-radius: 12px; padding: 12px 8px; text-align: center; min-width: 0;
   }
   .stat .num { font-size: clamp(18px, 5vw, 26px); font-weight: 800; color: #ffffff; line-height: 1.1; overflow-wrap: anywhere; }
-  .stat .lbl { font-size: 10px; color: #9fb0a7; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .stat .lbl { font-size: 13px; font-weight: 600; color: #d3ddd8; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.6px; }
 
   /* Mastery: stacked rows, no table — nothing to squish or cut off */
   .skill-row { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
   .skill-row:last-child { border-bottom: 0; }
   .skill-top { display: flex; align-items: center; gap: 10px; }
-  .skill-name { font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .skill-name { font-weight: 700; font-size: 18px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .bar { background: rgba(255,255,255,0.10); height: 10px; border-radius: 5px; overflow: hidden; flex: 2; }
   .bar > div { height: 100%; background: linear-gradient(90deg, #22a877, #7fe8b1); }
-  .pct { font-variant-numeric: tabular-nums; color: #ffffff; width: 44px; text-align: right; font-weight: 700; font-size: 14px; }
-  .skill-sub { font-size: 12px; color: #9fb0a7; margin-top: 4px; }
+  .pct { font-variant-numeric: tabular-nums; color: #ffffff; width: 52px; text-align: right; font-weight: 700; font-size: 17px; }
+  .skill-sub { font-size: 15px; color: #d3ddd8; margin-top: 4px; }
 
-  .session-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 13px; }
+  .session-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 16px; }
   .session-row:last-child { border-bottom: 0; }
-  .session-when { color: #f5f7f6; }
-  .session-meta { color: #9fb0a7; white-space: nowrap; }
-  .empty { color: #9fb0a7; font-size: 13px; padding: 6px 0; }
+  .session-when { color: #ffffff; font-weight: 700; }
+  .session-meta { color: #d3ddd8; }
+  .empty { color: #d3ddd8; font-size: 16px; padding: 6px 0; }
   a.back {
     display: inline-block; margin-top: 6px; color: #7fe8b1; font-weight: 600;
     text-decoration: none; border: 1px solid rgba(127,232,177,0.4);
@@ -66,7 +70,7 @@
   .rate-card { background: #1d2328; border: 1px solid rgba(255,255,255,0.16); border-radius: 16px;
     padding: 20px; width: min(360px, 100%); text-align: center; }
   .rate-card h3 { margin-bottom: 8px; }
-  .rate-card p { color: #cfd8d3; font-size: 14px; margin: 0 0 12px; }
+  .rate-card p { color: #e3ebe7; font-size: 16px; margin: 0 0 12px; }
   .rate-card input { width: 120px; font-size: 22px; text-align: center; padding: 8px; border-radius: 10px;
     border: 1px solid rgba(255,255,255,0.3); background: #14181c; color: #fff; font-family: inherit; }
   .rate-row { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
@@ -76,7 +80,7 @@
   .rate-no { background: transparent; color: #7fe8b1; }
 
   /* Kid settings: rename, change grade, delete */
-  .ke-label { display: block; font-size: 12px; color: #aab8b1; text-transform: uppercase; letter-spacing: 0.6px; margin: 10px 0 6px; }
+  .ke-label { display: block; font-size: 14px; font-weight: 600; color: #d3ddd8; text-transform: uppercase; letter-spacing: 0.6px; margin: 10px 0 6px; }
   #ke-name { width: 100%; font-size: 18px; padding: 10px 12px; border-radius: 10px; font-family: inherit;
     border: 1px solid rgba(255,255,255,0.3); background: #14181c; color: #fff; }
   .ke-grades { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -84,15 +88,20 @@
     padding: 10px 6px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.06); color: #f5f7f6; }
   .ke-grade.sel { background: #ffffff; color: #14181c; border-color: #ffffff; }
   .ke-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-  .ke-row button, .ke-confirm button { font-family: inherit; font-size: 15px; font-weight: 700; border-radius: 999px;
+  .ke-row button, .ke-confirm button { font-family: inherit; font-size: 16px; font-weight: 700; border-radius: 999px;
     padding: 10px 18px; cursor: pointer; }
   .ke-save { background: #7fe8b1; color: #14181c; border: 1px solid #7fe8b1; }
   .ke-up { background: transparent; color: #7fe8b1; border: 1px solid rgba(127,232,177,0.5); }
   .ke-del { background: transparent; color: #ff9b9b; border: 1px solid rgba(255,155,155,0.5); margin-left: auto; }
-  .ke-msg { font-size: 13px; color: #cfd8d3; margin: 10px 0 0; min-height: 1em; }
+  .ke-msg { font-size: 15px; color: #e3ebe7; margin: 10px 0 0; min-height: 1em; }
   .ke-confirm { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(255,120,120,0.10);
     border: 1px solid rgba(255,155,155,0.4); }
-  .ke-confirm p { margin: 0 0 10px; font-size: 14px; color: #ffe1e1; }
+  .ke-confirm p { margin: 0 0 10px; font-size: 16px; color: #ffe1e1; }
+  .ke-confirm.ke-up-confirm { background: rgba(127,232,177,0.10); border-color: rgba(127,232,177,0.45); }
+  .ke-up-confirm p { color: #e8fff2; }
+  .ke-up-confirm .ke-up-yes { background: #7fe8b1; color: #14181c; border: 1px solid #7fe8b1; }
+  .rate-msg { color: #ffb4a8 !important; font-weight: 700; margin: 10px 0 0 !important; }
+  .rate-msg:empty { display: none; }
   .ke-confirm .ke-keep { background: #ffffff; color: #14181c; border: 1px solid #ffffff; }
   .ke-confirm .ke-gone { background: #c62828; color: #ffffff; border: 1px solid #c62828; }
   .hidden { display: none !important; }
@@ -121,6 +130,13 @@
     <button class="ke-del" id="ke-del">Delete kid</button>
   </div>
   <p class="ke-msg" id="ke-msg" role="status">Stickers, treasures and progress stay when you rename or change grade.</p>
+  <div class="ke-confirm ke-up-confirm hidden" id="ke-up-confirm">
+    <p id="ke-up-text"></p>
+    <div class="ke-row" style="margin-top:0">
+      <button class="ke-keep" id="ke-up-no">Not now</button>
+      <button class="ke-up-yes" id="ke-up-yes">Yes, move up</button>
+    </div>
+  </div>
   <div class="ke-confirm hidden" id="ke-confirm">
     <p id="ke-confirm-text"></p>
     <div class="ke-row" style="margin-top:0">
@@ -184,6 +200,7 @@ function fillKidEdit(kid) {
   EDIT_KID = kid || null;
   card.classList.toggle("hidden", !kid);
   document.getElementById("ke-confirm").classList.add("hidden");
+  document.getElementById("ke-up-confirm").classList.add("hidden");
   if (!kid) return;
   document.getElementById("ke-name").value = kid.name;
   setEditGrade(kid.grade);
@@ -213,11 +230,23 @@ document.querySelectorAll(".ke-grade").forEach(b =>
   b.addEventListener("click", () => setEditGrade(Number(b.dataset.grade))));
 document.getElementById("ke-save").addEventListener("click", () =>
   saveKid({ name: document.getElementById("ke-name").value.trim(), grade: EDIT_GRADE }));
+// "Move up a grade" asks first: one stray tap used to change the grade.
 document.getElementById("ke-up").addEventListener("click", () => {
+  if (!EDIT_KID || EDIT_KID.grade >= 4) return;
+  document.getElementById("ke-confirm").classList.add("hidden");
+  document.getElementById("ke-up-text").textContent =
+    `Move ${EDIT_KID.name} up to ${GRADE_WORD[EDIT_KID.grade + 1]}? Questions get harder. Stickers and progress stay.`;
+  document.getElementById("ke-up-confirm").classList.remove("hidden");
+});
+document.getElementById("ke-up-no").addEventListener("click", () =>
+  document.getElementById("ke-up-confirm").classList.add("hidden"));
+document.getElementById("ke-up-yes").addEventListener("click", () => {
+  document.getElementById("ke-up-confirm").classList.add("hidden");
   if (EDIT_KID && EDIT_KID.grade < 4) saveKid({ grade: EDIT_KID.grade + 1 });
 });
 document.getElementById("ke-del").addEventListener("click", () => {
   if (!EDIT_KID) return;
+  document.getElementById("ke-up-confirm").classList.add("hidden");
   document.getElementById("ke-confirm-text").textContent =
     `Delete ${EDIT_KID.name} and all of their stickers, treasures and progress? This can't be undone.`;
   document.getElementById("ke-confirm").classList.remove("hidden");
@@ -246,6 +275,8 @@ document.getElementById("ke-gone").addEventListener("click", async () => {
 window.__bfBack = function () {
   const c = document.getElementById("ke-confirm");
   if (c && !c.classList.contains("hidden")) { c.classList.add("hidden"); return "handled"; }
+  const u = document.getElementById("ke-up-confirm");
+  if (u && !u.classList.contains("hidden")) { u.classList.add("hidden"); return "handled"; }
   const g = document.getElementById("rate-gate");
   if (g) { g.remove(); return "handled"; }
   location.href = "index.html";
@@ -309,14 +340,15 @@ async function load() {
   }
   const sess = await (await fetch("/api/sessions")).json().catch(() => ({}));
   const sl = document.getElementById("sessions-list");
-  if (sess.sessions && sess.sessions.length) {
+  const real = (sess.sessions || []).filter(s => s.activities_done > 0);
+  if (real.length) {
     sl.innerHTML = "";
-    sess.sessions.forEach(s => {
+    real.forEach(s => {
       const when = new Date(s.started_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
       sl.insertAdjacentHTML("beforeend", `
         <div class="session-row">
           <span class="session-when">${when}</span>
-          <span class="session-meta">${THEME_NAMES[s.theme] || s.theme || "—"} · ${s.activities_done} ${s.activities_done === 1 ? "activity" : "activities"} · ${s.minutes} min</span>
+          <span class="session-meta">${THEME_NAMES[s.theme] || s.theme || "—"} · ${s.activities_done} ${s.activities_done === 1 ? "activity" : "activities"} · ${s.minutes ? s.minutes + " min" : "under 1 min"}</span>
         </div>`);
     });
   }
@@ -334,8 +366,8 @@ if (kvGet("bf_owned") !== "1") {
 // Brainforest is in the Kids category, so the store's rating prompt sits behind
 // the same kind of grown-ups question as the purchase. It is offered here, on the
 // parent dashboard, only after 3+ quests were finished on this device (app.js
-// noteQuestForRating) and at most once every 60 days. A wrong answer or "Not now"
-// also starts the 60 days. The native shell (bfReview) calls the store's own
+// noteQuestForRating) and at most once every 60 days. Showing the card starts the
+// 60 days; a wrong answer asks a new question, "Not now" closes it. The native shell (bfReview) calls the store's own
 // prompt (StoreKit on iPhone, Play In-App Review on Android); the store decides
 // whether it actually appears.
 (function ratingAsk() {
@@ -344,9 +376,7 @@ if (kvGet("bf_owned") !== "1") {
   const quests = Number(kvGet("bf_rate_quests") || 0);
   const last = Number(kvGet("bf_rate_last") || 0);
   if (quests < 3 || Date.now() - last < 60 * 86400e3) return;
-  const QS = [["What is 7 × 8 + 6?", 62], ["What is 9 × 6 + 7?", 61],
-              ["What is 8 × 6 + 9?", 57], ["What is 7 × 9 + 8?", 71]];
-  const [q, ans] = QS[Math.floor(Math.random() * QS.length)];
+  let cur = grownupQuestion();
   setTimeout(() => {
     kvSet("bf_rate_last", String(Date.now()));
     const g = document.createElement("div");
@@ -354,19 +384,29 @@ if (kvGet("bf_owned") !== "1") {
     g.innerHTML = `<div class="rate-card" role="dialog" aria-modal="true" aria-labelledby="rate-h">
       <h3 id="rate-h">For grown-ups</h3>
       <p>Would you rate Brainforest? Answer this first.</p>
-      <p><b>${q}</b></p>
+      <p><b id="rate-q"></b></p>
       <input id="rate-ans" type="number" inputmode="numeric" aria-label="Answer">
+      <p class="rate-msg" id="rate-msg" role="alert"></p>
       <div class="rate-row">
         <button class="rate-no" id="rate-no">Not now</button>
         <button class="rate-ok" id="rate-ok">Rate</button>
       </div></div>`;
     document.body.appendChild(g);
+    document.getElementById("rate-q").textContent = cur.q;
     const close = () => g.remove();
     document.getElementById("rate-no").addEventListener("click", close);
     document.getElementById("rate-ok").addEventListener("click", () => {
-      const ok = Number(document.getElementById("rate-ans").value) === ans;
-      close();
-      if (ok) { try { bridge.postMessage({ cmd: "ask" }); } catch (_) {} }
+      const inp = document.getElementById("rate-ans");
+      if (inp.value.trim() !== "" && Number(inp.value) === cur.answer) {
+        close();
+        try { bridge.postMessage({ cmd: "ask" }); } catch (_) {}
+        return;
+      }
+      // Wrong: keep the card open with a new question ("Not now" still closes).
+      cur = grownupQuestion(cur.q);
+      document.getElementById("rate-q").textContent = cur.q;
+      document.getElementById("rate-msg").textContent = "Not quite. Try again with this one.";
+      inp.value = ""; inp.focus();
     });
   }, 1200);
 })();

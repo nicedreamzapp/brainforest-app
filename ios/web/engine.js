@@ -265,6 +265,9 @@
   // ---- Content (per-grade banks + facts + pre-generated packs) ----
   const CONTENT = { bank: {}, facts: [] };
   const GRADE_FILE = { 0: "gK", 1: "g1", 2: "g2", 3: "g3", 4: "g4" };
+  // Grade tags whose content/pack_<tag>.json is bundled. None today: add the tag
+  // here in the same commit that adds the file.
+  const BUNDLED_PACKS = new Set([]);
   const ready = (async function loadContent() {
     async function j(path) {
       const r = await realFetch(path);
@@ -275,7 +278,9 @@
     for (const g of Object.keys(GRADE_FILE)) {
       const tag = GRADE_FILE[g];
       const bank = await j(`content/bank_${tag}.json`).catch(() => null);
-      const pack = await j(`content/pack_${tag}.json`).catch(() => null);
+      // Pre-generated packs are only fetched when one ships in the bundle;
+      // asking for a missing file logged five 404s on every start.
+      const pack = BUNDLED_PACKS.has(tag) ? await j(`content/pack_${tag}.json`).catch(() => null) : null;
       if (bank || pack) {
         // Drop exact duplicates (1st grade carried the "10 - n" set twice) and
         // give every question a stable id so recent ones can be skipped.
@@ -958,7 +963,10 @@
     // Parent dashboard: recent sessions, newest first.
     "GET /api/sessions": async () => {
       const kid = currentKid();
-      const sessions = kidDB(kid).sessions.slice(-20).reverse().map(s => ({
+      // A session where nothing was answered (opened a world, went straight
+      // back) is noise for a parent: only list sessions with real activity.
+      const sessions = kidDB(kid).sessions.filter(s => (s.activities_done || 0) > 0)
+        .slice(-20).reverse().map(s => ({
         started_at: s.started_at, ended_at: s.ended_at, theme: s.theme,
         activities_done: s.activities_done || 0,
         minutes: Math.round((s.seconds_active || 0) / 60),
@@ -1021,6 +1029,19 @@
       });
     }
     return realFetch(url, opts);
+  };
+
+  // ---- Grown-ups question (parental gates in app.js and parent.html) ----
+  // A fresh random two-digit multiplication each time (e.g. 17 × 13), so the
+  // answer can't be memorised and a K-4 kid can't do it in her head.
+  window.grownupQuestion = function (avoid) {
+    for (let i = 0; i < 20; i++) {
+      const a = 12 + Math.floor(Math.random() * 8);   // 12..19
+      const b = 11 + Math.floor(Math.random() * 9);   // 11..19
+      const q = `What is ${a} × ${b}?`;
+      if (q !== avoid) return { q, answer: a * b };
+    }
+    return { q: "What is 17 × 13?", answer: 221 };
   };
 
   // Flush pending saves when the app backgrounds

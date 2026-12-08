@@ -2335,6 +2335,8 @@ html.perf-lite .celebrate .big-star, html.perf-lite #celebrate-text { animation-
 .parent-gate .pg-text { color: #3d2f6b; font-size: 17px; margin: 0 0 10px; font-family: 'Outfit', system-ui, sans-serif; }
 .parent-gate .pg-q { color: #2a1758; font-size: 24px; font-weight: 800; margin: 0 0 12px; }
 .parent-gate input { text-align: center; }
+.parent-gate .pg-msg { color: #b0392a; font-size: 17px; font-weight: 700; margin: -6px 0 12px; }
+.parent-gate .pg-msg:empty { display: none; }
 .parent-gate .modal-cancel { background: none; color: #4a3f6b; margin-top: 6px; font-size: 18px; }
 
 /* Tracing: a "Start over" button beside Done */
@@ -2361,7 +2363,7 @@ html.perf-lite .celebrate .big-star, html.perf-lite #celebrate-text { animation-
 }
 .level-info { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; }
 .level-name { font-weight: 800; font-size: 17px; color: #2a1758; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.level-xp { font-weight: 700; font-size: 13px; color: #4f4a63; white-space: nowrap; }
+.level-xp { font-weight: 700; font-size: 13px; color: #4f4a63; white-space: nowrap; grid-column: 1 / -1; grid-row: 3; }
 .level-bar { grid-column: 1 / -1; height: 12px; border-radius: 999px; background: #ece8ff; overflow: hidden; }
 .level-bar span { display: block; height: 100%; width: 0; border-radius: 999px;
   background: linear-gradient(90deg, var(--teal), var(--gold)); transition: width .8s cubic-bezier(.2,.8,.2,1); }
