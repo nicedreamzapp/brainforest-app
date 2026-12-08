@@ -1598,8 +1598,9 @@ function buildQuestionVisual(s) {
     const parts = title.split(/[,\s]+/).filter(Boolean);
     // Tallies only when every number fits (1-20). A bigger number used to draw
     // as a second "?" beside the real blank ("10, 20, 30, ?" showed "? ?");
-    // the title already shows the sequence, so no picture is better.
-    const nums = parts.filter(p => /^\d+$/.test(p)).map(Number);
+    // the title already shows the sequence, so it falls through to the other
+    // pictures (place value) or none.
+    const nums = parts.filter(p => /^-?\d+$/.test(p)).map(Number);
     if (parts.length >= 3 && parts.length <= 6 && nums.every(n => n > 0 && n <= 20)) {
       for (const p of parts) {
         const n = parseInt(p, 10);
@@ -1612,7 +1613,6 @@ function buildQuestionVisual(s) {
       }
       return wrap;
     }
-    return null;
   }
   // ── PLACE VALUE  "23 = ? tens + ? ones" — show ten-frames
   m = fullText.match(/(\d{2,3})\s*=\s*\?\s*tens?\s*\+\s*\?\s*ones?/i)
