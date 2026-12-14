@@ -20,7 +20,7 @@ Content lives in [`ios/web/content/`](ios/web/content/).
 
 **iOS:** the SwiftUI app, web content, art, and build tooling. Full source in [`ios/`](ios/).
 
-**Status:** ✅ [Live on the App Store](https://apps.apple.com/us/app/id6788301765). Project version 1.4 (build 19).
+**Status:** ✅ [Live on the App Store](https://apps.apple.com/us/app/id6788301765). Project version 1.9 (build 27).
 
 **Android:** the Android port, a WebView shell around the same lessons, with a voice pack bundled. Source in [`android/`](android/).
 
